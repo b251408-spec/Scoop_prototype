@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SCOOPS – Interactive Prototype</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --pink: #FF4F87;
+    --pink-light: #FFE0EC;
+    --pink-mid: #FF7AAA;
+    --green: #2DCE89;
+    --dark: #1A1A2E;
+    --gray: #6B7280;
+    --gray-light: #F3F4F6;
+    --white: #FFFFFF;
+    --bg: #FFF5F8;
+    --shadow: 0 4px 24px rgba(255,79,135,0.12);
+    --shadow-card: 0 2px 12px rgba(0,0,0,0.08);
+    --radius: 20px;
+    --radius-sm: 12px;
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #F0E6FF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .prototype-label {
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    color: #7C3AED;
+    background: white;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 8px rgba(124,58,237,0.15);
+  }
+
+  /* ── PHONE SHELL ── */
+  .phone {
+    width: 375px;
+    height: 780px;
+    background: var(--white);
+    border-radius: 44px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.22), 0 0 0 10px #1a1a1a, 0 0 0 12px #333;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Status bar */
+  .status-bar {
+    height: 44px;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--dark);
+    position: relative;
+    z-index: 100;
+  }
+  .status-bar .notch {
+    width: 80px; height: 20px;
+    background: #1a1a1a;
+    border-radius: 0 0 14px 14px;
+    position: absolute; left: 50%; transform: translateX(-50%); top: 0;
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    position: absolute;
+    top: 44px; left: 0; right: 0; bottom: 0;
+    background: var(--bg);
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    transition: transform 0.38s cubic-bezier(.4,0,.2,1), opacity 0.3s;
+    will-change: transform, opacity;
+    -ms-overflow-style: none;
+  }
+  .screen::-webkit-scrollbar { display: none; }
+
+  /* Transitions */
+  .screen.hidden       { transform: translateX(100%); opacity: 0; pointer-events: none; }
+  .screen.hidden-left  { transform: translateX(-40%); opacity: 0; pointer-events: none; }
+  .screen.slide-up-out { transform: translateY(100%); opacity: 0; pointer-events: none; }
+  .screen.slide-up-in  { transform: translateY(0); opacity: 1; }
+
+  /* ══════════════════════════════════
+     HOME SCREEN
+  ══════════════════════════════════ */
+  #screen-home { background: var(--bg); }
+
+  .home-header {
+    padding: 16px 20px 12px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo {
+    font-size: 26px; font-weight: 900;
+    background: linear-gradient(135deg, var(--pink) 0%, #FF8CC8 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1;
+  }
+  .logo-sub { font-size: 9px; font-weight: 600; color: var(--gray); letter-spacing: 1px; display: block; margin-top: -2px; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 50%; border: none;
+    background: var(--white); box-shadow: var(--shadow-card);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 18px; transition: transform 0.2s;
+  }
+  .icon-btn:active { transform: scale(0.9); }
+
+  .delivery-bar {
+    margin: 0 20px 12px;
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--gray);
+  }
+  .delivery-bar strong { color: var(--dark); font-size: 13px; }
+  .delivery-bar .pin { font-size: 14px; }
+
+  .search-bar {
+    margin: 0 20px 16px;
+    background: var(--white);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-card);
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    cursor: pointer; border: none; width: calc(100% - 40px);
+  }
+  .search-bar span { font-size: 12px; color: #9CA3AF; font-family: 'Nunito', sans-serif; }
+
+  /* Hero Banner */
+  .hero-banner {
+    margin: 0 20px 20px;
+    background: linear-gradient(120deg, #FFE0EC 0%, var(--pink-light) 60%, #FFF0F5 100%);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: relative; overflow: hidden;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    animation: heroFloat 4s ease-in-out infinite;
+  }
+  @keyframes heroFloat {
+    0%,100% { box-shadow: 0 8px 32px rgba(255,79,135,0.18); }
+    50%      { box-shadow: 0 14px 40px rgba(255,79,135,0.28); }
+  }
+  .hero-text .tag { font-size: 11px; font-weight: 700; color: var(--pink); letter-spacing: 1px; text-transform: uppercase; }
+  .hero-text h2 { font-size: 24px; font-weight: 900; color: var(--dark); line-height: 1.1; margin: 4px 0; }
+  .hero-text h2 span { color: var(--pink); }
+  .hero-text p { font-size: 11px; color: var(--gray); margin-bottom: 12px; }
+  .btn-hero {
+    background: var(--pink); color: white; border: none;
+    padding: 9px 20px; border-radius: 30px;
+    font-size: 12px; font-weight: 700; font-family: 'Nunito', sans-serif;
+    cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 14px rgba(255,79,135,0.4);
+  }
+  .btn-hero:active { transform: scale(0.95); }
+  .hero-img { font-size: 72px; animation: spin 12s linear infinite; filter: drop-shadow(0 8px 12px rgba(255,79,135,0.3)); }
+  @keyframes spin { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+
+  /* Section Headers */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px 10px;
+  }
+  .section-header h3 { font-size: 16px; font-weight: 800; color: var(--dark); }
+  .section-header button {
+    font-size: 12px; font-weight: 700; color: var(--pink); background: none; border: none; cursor: pointer;
+  }
+
+  /* Categories */
+  .categories {
+    display: flex; gap: 12px; padding: 0 20px 20px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .categories::-webkit-scrollbar { display: none; }
+  .cat-item {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    min-width: 58px; cursor: pointer;
+  }
+  .cat-icon {
+    width: 52px; height: 52px; border-radius: 16px;
+    background: var(--white); box-shadow: var(--shadow-card);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .cat-icon:active { transform: scale(0.9); }
+  .cat-icon.active { background: var(--pink-light); box-shadow: 0 4px 12px rgba(255,79,135,0.25); }
+  .cat-item span { font-size: 11px; font-weight: 600; color: var(--gray); }
+
+  /* Best Deals */
+  .best-deals {
+    display: flex; gap: 12px; padding: 0 20px 24px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .best-deals::-webkit-scrollbar { display: none; }
+  .deal-card {
+    min-width: 150px; background: var(--white);
+    border-radius: var(--radius); box-shadow: var(--shadow-card);
+    overflow: hidden; cursor: pointer; transition: transform 0.25s, box-shadow 0.25s;
+  }
+  .deal-card:active { transform: translateY(2px) scale(0.97); }
+  .deal-img {
+    height: 110px; background: var(--pink-light);
+    display: flex; align-items: center; justify-content: center; font-size: 52px;
+    position: relative;
+  }
+  .fav-btn {
+    position: absolute; top: 8px; right: 8px;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(255,255,255,0.9); border: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; cursor: pointer; transition: transform 0.15s;
+  }
+  .fav-btn:active { transform: scale(1.3); }
+  .deal-info { padding: 10px 12px; }
+  .deal-info h4 { font-size: 13px; font-weight: 700; color: var(--dark); }
+  .deal-info .price { font-size: 13px; font-weight: 800; color: var(--pink); margin-top: 2px; }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: sticky; bottom: 0; left: 0; right: 0;
+    background: var(--white);
+    border-top: 1px solid #F0F0F0;
+    display: flex; padding: 10px 0 16px;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 10px; font-weight: 600; color: #9CA3AF;
+    cursor: pointer; border: none; background: none;
+    transition: color 0.2s; font-family: 'Nunito', sans-serif;
+    position: relative;
+  }
+  .nav-item.active { color: var(--pink); }
+  .nav-item .nav-icon { font-size: 20px; }
+  .nav-badge {
+    position: absolute; top: -4px; right: 22px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--pink); color: white;
+    font-size: 9px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--pink); margin-top: 2px; display: none;
+  }
+  .nav-item.active .nav-dot { display: block; }
+
+  /* ══════════════════════════════════
+     MENU SCREEN
+  ══════════════════════════════════ */
+  #screen-menu { background: var(--white); }
+  .screen-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px; background: var(--white);
+    border-bottom: 1px solid #F3F4F6; position: sticky; top: 0; z-index: 10;
+  }
+  .back-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--gray-light); border: none;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 16px; transition: transform 0.15s;
+  }
+  .back-btn:active { transform: scale(0.9); }
+  .screen-title { font-size: 18px; font-weight: 800; color: var(--dark); }
+
+  /* Filter Tabs */
+  .filter-tabs {
+    display: flex; gap: 8px; padding: 14px 20px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .filter-tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    padding: 7px 18px; border-radius: 30px; border: none;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    transition: all 0.2s; font-family: 'Nunito', sans-serif; white-space: nowrap;
+  }
+  .tab-btn.active { background: var(--pink); color: white; box-shadow: 0 4px 12px rgba(255,79,135,0.35); }
+  .tab-btn:not(.active) { background: var(--gray-light); color: var(--gray); }
+
+  /* Product Grid */
+  .product-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 14px; padding: 4px 20px 100px;
+  }
+  .product-card {
+    background: var(--white); border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-card); overflow: hidden;
+    cursor: pointer; transition: transform 0.25s, box-shadow 0.25s;
+    border: 1px solid #F0F0F0;
+  }
+  .product-card:active { transform: scale(0.96); }
+  .product-img {
+    height: 120px; display: flex; align-items: center; justify-content: center;
+    font-size: 56px; position: relative;
+  }
+  .product-img .bg-vanilla { background: #FFF9E6; }
+  .product-img .bg-choc   { background: #F5EBE0; }
+  .product-img .bg-straw  { background: #FFE8F0; }
+  .product-img .bg-mint   { background: #E8F8F2; }
+  .product-img .bg-mango  { background: #FFF3E0; }
+  .product-img .bg-berry  { background: #F0E8FF; }
+  .product-img-inner {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center; position: relative;
+  }
+  .product-info { padding: 10px 12px; }
+  .product-info h4 { font-size: 13px; font-weight: 700; color: var(--dark); margin-bottom: 4px; }
+  .product-price-row {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .product-price { font-size: 14px; font-weight: 800; color: var(--dark); }
+  .add-btn {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--pink); color: white; border: none;
+    font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 10px rgba(255,79,135,0.4); transition: transform 0.15s;
+    line-height: 1;
+  }
+  .add-btn:active { transform: scale(0.85) rotate(90deg); }
+
+  /* ══════════════════════════════════
+     DETAIL SCREEN
+  ══════════════════════════════════ */
+  #screen-detail { background: var(--white); }
+  .detail-hero {
+    height: 260px; display: flex; align-items: center; justify-content: center;
+    font-size: 120px; position: relative; overflow: hidden;
+  }
+  .detail-hero-bg { position: absolute; inset: 0; }
+  .detail-emoji {
+    position: relative; z-index: 2;
+    animation: detailBounce 2s ease-in-out infinite;
+    filter: drop-shadow(0 12px 20px rgba(255,79,135,0.3));
+  }
+  @keyframes detailBounce {
+    0%,100% { transform: translateY(0) scale(1); }
+    50%      { transform: translateY(-12px) scale(1.05); }
+  }
+  .detail-dots {
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 6px; z-index: 3;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,79,135,0.3); }
+  .dot.active { background: var(--pink); width: 20px; border-radius: 4px; }
+  .detail-fav {
+    position: absolute; top: 16px; right: 20px; z-index: 4;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: white; border: none; box-shadow: var(--shadow-card);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; cursor: pointer; transition: transform 0.2s;
+  }
+  .detail-fav:active { transform: scale(1.3); }
+  .detail-back {
+    position: absolute; top: 16px; left: 20px; z-index: 4;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: white; border: none; box-shadow: var(--shadow-card);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; cursor: pointer; transition: transform 0.15s;
+  }
+  .detail-back:active { transform: scale(0.9); }
+
+  .detail-content { padding: 20px 20px 120px; }
+  .detail-title-row { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 6px; }
+  .detail-title { font-size: 24px; font-weight: 900; color: var(--dark); }
+  .detail-price { font-size: 22px; font-weight: 900; color: var(--dark); }
+  .stars { display: flex; align-items: center; gap: 4px; margin-bottom: 12px; }
+  .stars span { font-size: 13px; }
+  .detail-desc { font-size: 13px; color: var(--gray); line-height: 1.6; margin-bottom: 18px; }
+
+  .option-label { font-size: 14px; font-weight: 800; color: var(--dark); margin-bottom: 10px; }
+  .size-options { display: flex; gap: 10px; margin-bottom: 18px; }
+  .size-btn {
+    padding: 9px 18px; border-radius: 30px; border: 2px solid #E5E7EB;
+    font-size: 13px; font-weight: 700; cursor: pointer; background: white;
+    font-family: 'Nunito', sans-serif; transition: all 0.2s;
+  }
+  .size-btn.active { border-color: var(--pink); background: var(--pink-light); color: var(--pink); }
+  .size-sub { font-size: 10px; font-weight: 600; color: var(--gray); display: block; }
+
+  .topping-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+  .topping-chip {
+    padding: 7px 14px; border-radius: 20px; border: 2px solid #E5E7EB;
+    font-size: 12px; font-weight: 700; cursor: pointer; background: white;
+    font-family: 'Nunito', sans-serif; transition: all 0.2s;
+  }
+  .topping-chip.active { border-color: var(--pink); background: var(--pink-light); color: var(--pink); }
+
+  .add-to-cart-btn {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 375px; padding: 18px 20px 28px;
+    background: white; border-top: 1px solid #F0F0F0;
+  }
+  .btn-primary {
+    width: 100%; padding: 16px; border-radius: 30px;
+    background: var(--pink); color: white; border: none;
+    font-size: 16px; font-weight: 800; font-family: 'Nunito', sans-serif;
+    cursor: pointer; box-shadow: 0 6px 20px rgba(255,79,135,0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-primary:active { transform: scale(0.97); box-shadow: 0 3px 10px rgba(255,79,135,0.3); }
+
+  /* ══════════════════════════════════
+     CART SCREEN
+  ══════════════════════════════════ */
+  #screen-cart { background: var(--bg); }
+  .cart-list { padding: 14px 20px 0; display: flex; flex-direction: column; gap: 12px; }
+  .cart-item {
+    background: var(--white); border-radius: var(--radius-sm);
+    padding: 14px; display: flex; align-items: center; gap: 12px;
+    box-shadow: var(--shadow-card);
+    animation: slideInCart 0.3s ease;
+  }
+  @keyframes slideInCart {
+    from { transform: translateX(30px); opacity: 0; }
+    to   { transform: translateX(0); opacity: 1; }
+  }
+  .cart-item-img {
+    width: 56px; height: 56px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; font-size: 30px;
+    flex-shrink: 0;
+  }
+  .cart-item-info { flex: 1; }
+  .cart-item-info h4 { font-size: 14px; font-weight: 700; color: var(--dark); }
+  .cart-item-info p { font-size: 12px; color: var(--gray); margin-top: 1px; }
+  .cart-item-info .item-price { font-size: 14px; font-weight: 800; color: var(--pink); margin-top: 4px; }
+  .qty-control { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  .qty-btn {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 2px solid #E5E7EB; background: white;
+    font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; transition: all 0.15s; color: var(--dark);
+  }
+  .qty-btn:active { background: var(--pink); border-color: var(--pink); color: white; transform: scale(0.9); }
+  .qty-num { font-size: 14px; font-weight: 800; color: var(--dark); min-width: 20px; text-align: center; }
+  .delete-btn {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: none; background: #FFF0F5; color: var(--pink);
+    font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+
+  .promo-row {
+    margin: 16px 20px; background: var(--white); border-radius: var(--radius-sm);
+    padding: 14px; display: flex; align-items: center; gap: 10px;
+    box-shadow: var(--shadow-card);
+  }
+  .promo-input {
+    flex: 1; border: none; font-size: 13px; font-family: 'Nunito', sans-serif;
+    color: var(--dark); outline: none; background: transparent;
+  }
+  .promo-apply {
+    font-size: 13px; font-weight: 700; color: var(--pink); border: none; background: none; cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+  }
+
+  .bill-card {
+    margin: 0 20px 16px; background: var(--white);
+    border-radius: var(--radius-sm); padding: 16px; box-shadow: var(--shadow-card);
+  }
+  .bill-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; color: var(--gray); margin-bottom: 10px;
+  }
+  .bill-row:last-child { margin-bottom: 0; font-size: 16px; font-weight: 800; color: var(--dark); }
+  .divider { height: 1px; background: #F3F4F6; margin: 12px 0; }
+
+  .checkout-bar {
+    padding: 16px 20px 28px; background: white; border-top: 1px solid #F0F0F0;
+  }
+
+  /* ══════════════════════════════════
+     ORDER TRACKING SCREEN
+  ══════════════════════════════════ */
+  #screen-tracking { background: var(--bg); }
+  .tracking-header {
+    padding: 16px 20px;
+    display: flex; align-items: center; gap: 14px;
+    background: var(--white); border-bottom: 1px solid #F0F0F0;
+  }
+  .tracking-card {
+    margin: 16px 20px; background: var(--white);
+    border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+  }
+  .tracking-card .order-num { font-size: 12px; color: var(--gray); margin-bottom: 4px; }
+  .tracking-card .eta {
+    font-size: 28px; font-weight: 900; color: var(--pink); margin-bottom: 16px;
+  }
+  .track-steps { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .track-step { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+  .step-icon {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+    background: var(--gray-light);
+  }
+  .step-icon.done { background: var(--green); }
+  .step-icon.active {
+    background: var(--pink); animation: pulse 1.5s ease-in-out infinite;
+    box-shadow: 0 0 0 0 rgba(255,79,135,0.4);
+  }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(255,79,135,0.4); }
+    70%  { box-shadow: 0 0 0 10px rgba(255,79,135,0); }
+    100% { box-shadow: 0 0 0 0 rgba(255,79,135,0); }
+  }
+  .step-label { font-size: 10px; font-weight: 600; color: var(--gray); text-align: center; }
+  .step-connector { height: 3px; flex: 1; background: var(--gray-light); margin-bottom: 20px; }
+  .step-connector.done { background: var(--green); }
+  .step-connector.active {
+    background: linear-gradient(90deg, var(--green) 50%, var(--gray-light) 50%);
+    background-size: 200%; animation: connectorAnim 2s linear infinite;
+  }
+  @keyframes connectorAnim {
+    from { background-position: 100% 0; }
+    to   { background-position: 0% 0; }
+  }
+  .map-placeholder {
+    height: 180px; background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+    border-radius: var(--radius-sm); margin: 0 20px 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 48px; position: relative; overflow: hidden;
+  }
+  .map-rider {
+    position: absolute; animation: rideAcross 4s linear infinite;
+    font-size: 32px;
+  }
+  @keyframes rideAcross {
+    from { left: -20px; top: 60%; }
+    to   { left: calc(100% + 20px); top: 40%; }
+  }
+
+  /* ══════════════════════════════════
+     TOAST NOTIFICATION
+  ══════════════════════════════════ */
+  .toast {
+    position: fixed; top: 60px; left: 50%; transform: translateX(-50%) translateY(-80px);
+    background: var(--dark); color: white; padding: 12px 20px; border-radius: 30px;
+    font-size: 13px; font-weight: 600; font-family: 'Nunito', sans-serif;
+    z-index: 9999; white-space: nowrap; transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+    display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ══════════════════════════════════
+     FAVORITES SCREEN
+  ══════════════════════════════════ */
+  #screen-favorites { background: var(--bg); }
+  .fav-list { padding: 14px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .fav-list-item {
+    background: var(--white); border-radius: var(--radius-sm);
+    padding: 14px; display: flex; align-items: center; gap: 12px;
+    box-shadow: var(--shadow-card); cursor: pointer;
+  }
+  .fav-list-item .fav-img {
+    width: 60px; height: 60px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; font-size: 32px;
+  }
+  .fav-list-item .fav-info h4 { font-size: 14px; font-weight: 700; color: var(--dark); }
+  .fav-list-item .fav-info p { font-size: 13px; font-weight: 800; color: var(--pink); margin-top: 2px; }
+  .fav-heart { margin-left: auto; font-size: 20px; color: var(--pink); }
+
+  /* hint label */
+  .hint {
+    text-align: center; font-size: 11px; color: #9CA3AF; margin-bottom: 6px; font-weight: 600; letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+
+<div class="prototype-label">🎨 SCOOPS — Interactive Prototype • Click to Navigate</div>
+
+<div class="phone">
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span>9:41</span>
+    <div class="notch"></div>
+    <span>●●●○ 📶 🔋</span>
+  </div>
+
+  <!-- ════════════ HOME SCREEN ════════════ -->
+  <div class="screen" id="screen-home">
+    <div class="home-header">
+      <div>
+        <div class="logo">SCOOPS</div>
+        <span class="logo-sub">artisanal ice cream delivery</span>
+      </div>
+      <button class="icon-btn">🔔</button>
+    </div>
+
+    <div class="delivery-bar">
+      <span class="pin">📍</span>
+      <span>Deliver to <strong>123 Sweet Street, Dessert City</strong> ▾</span>
+    </div>
+
+    <button class="search-bar" onclick="showScreen('menu')">
+      <span>🔍</span>
+      <span>Search flavors, sundaes...</span>
+    </button>
+
+    <div class="hero-banner" onclick="showScreen('menu')">
+      <div class="hero-text">
+        <span class="tag">TODAY'S OFFER</span>
+        <h2>BUY 1<br><span>GET 1</span></h2>
+        <p>On all cones</p>
+        <button class="btn-hero">ORDER NOW</button>
+      </div>
+      <div class="hero-img">🍦</div>
+    </div>
+
+    <div class="section-header">
+      <h3>Categories</h3>
+      <button onclick="showScreen('menu')">View all</button>
+    </div>
+    <div class="categories">
+      <div class="cat-item" onclick="showScreen('menu')">
+        <div class="cat-icon active">🍦</div><span>Cones</span>
+      </div>
+      <div class="cat-item" onclick="showScreen('menu')">
+        <div class="cat-icon">🍨</div><span>Sundaes</span>
+      </div>
+      <div class="cat-item" onclick="showScreen('menu')">
+        <div class="cat-icon">🧁</div><span>Cups</span>
+      </div>
+      <div class="cat-item" onclick="showScreen('menu')">
+        <div class="cat-icon">🥛</div><span>Shakes</span>
+      </div>
+      <div class="cat-item" onclick="showScreen('menu')">
+        <div class="cat-icon">🎂</div><span>Cakes</span>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <h3>Best Deals</h3>
+      <button onclick="showScreen('menu')">View all</button>
+    </div>
+    <div class="best-deals">
+      <div class="deal-card" onclick="showDetail('vanilla')">
+        <div class="deal-img" style="background:#FFF9E6">
+          <button class="fav-btn" onclick="event.stopPropagation(); toggleFav(this)">🤍</button>
+          🍦
+        </div>
+        <div class="deal-info"><h4>Vanilla Sprinkle</h4><div class="price">$4.99</div></div>
+      </div>
+      <div class="deal-card" onclick="showDetail('berry')">
+        <div class="deal-img" style="background:#FFE8F0">
+          <button class="fav-btn" onclick="event.stopPropagation(); toggleFav(this)">❤️</button>
+          🍧
+        </div>
+        <div class="deal-info"><h4>Berry Sundae</h4><div class="price">$6.99</div></div>
+      </div>
+      <div class="deal-card" onclick="showDetail('choc')">
+        <div class="deal-img" style="background:#F5EBE0">
+          <button class="fav-btn" onclick="event.stopPropagation(); toggleFav(this)">🤍</button>
+          🍫
+        </div>
+        <div class="deal-info"><h4>Choco Dream</h4><div class="price">$5.49</div></div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-item active" onclick="showScreen('home')">
+        <span class="nav-icon">🏠</span><span>Home</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-item" onclick="showScreen('menu')">
+        <span class="nav-icon">🍦</span><span>Menu</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-item" onclick="showScreen('favorites')">
+        <span class="nav-icon">🤍</span><span>Favorites</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-item" onclick="showScreen('tracking')">
+        <span class="nav-icon">📦</span><span>Orders</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-item" onclick="showScreen('cart')">
+        <span class="nav-icon">🛒</span><span>Cart</span>
+        <div class="nav-badge">3</div>
+        <div class="nav-dot"></div>
+      </button>
+    </div>
+  </div><!-- /home -->
+
+  <!-- ════════════ MENU SCREEN ════════════ -->
+  <div class="screen hidden" id="screen-menu">
+    <div class="screen-header">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <span class="screen-title">Menu</span>
+      <div style="display:flex;gap:10px">
+        <button class="icon-btn" style="width:36px;height:36px;font-size:16px">🔍</button>
+        <button class="icon-btn" style="width:36px;height:36px;font-size:16px;position:relative" onclick="showScreen('cart')">
+          🛒<span style="position:absolute;top:-4px;right:-4px;background:var(--pink);color:white;font-size:9px;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800">3</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="filter-tabs">
+      <button class="tab-btn active" onclick="filterTab(this)">All</button>
+      <button class="tab-btn" onclick="filterTab(this)">Cones</button>
+      <button class="tab-btn" onclick="filterTab(this)">Sundaes</button>
+      <button class="tab-btn" onclick="filterTab(this)">Cups</button>
+      <button class="tab-btn" onclick="filterTab(this)">Shakes</button>
+    </div>
+
+    <div class="product-grid">
+      <div class="product-card" onclick="showDetail('vanilla')">
+        <div class="product-img" style="background:#FFF9E6"><div class="product-img-inner">🍦<button class="fav-btn" onclick="event.stopPropagation();toggleFav(this)" style="top:8px;right:8px">🤍</button></div></div>
+        <div class="product-info"><h4>Vanilla Sprinkle</h4><div class="product-price-row"><span class="product-price">$4.99</span><button class="add-btn" onclick="event.stopPropagation();addToCartAnim(this)">+</button></div></div>
+      </div>
+      <div class="product-card" onclick="showDetail('choc')">
+        <div class="product-img" style="background:#F5EBE0"><div class="product-img-inner">🍫<button class="fav-btn" onclick="event.stopPropagation();toggleFav(this)" style="top:8px;right:8px">🤍</button></div></div>
+        <div class="product-info"><h4>Chocolate Chip</h4><div class="product-price-row"><span class="product-price">$5.49</span><button class="add-btn" onclick="event.stopPropagation();addToCartAnim(this)">+</button></div></div>
+      </div>
+      <div class="product-card" onclick="showDetail('straw')">
+        <div class="product-img" style="background:#FFE8F0"><div class="product-img-inner">🍓<button class="fav-btn" onclick="event.stopPropagation();toggleFav(this)" style="top:8px;right:8px">🤍</button></div></div>
+        <div class="product-info"><h4>Strawberry Bliss</h4><div class="product-price-row"><span class="product-price">$4.99</span><button class="add-btn" onclick="event.stopPropagation();addToCartAnim(this)">+</button></div></div>
+      </div>
+      <div class="product-card" onclick="showDetail('mint')">
+        <div class="product-img" style="background:#E8F8F2"><div class="product-img-inner">🌿<button class="fav-btn" onclick="event.stopPropagation();toggleFav(this)" style="top:8px;right:8px">🤍</button></div></div>
+        <div class="product-info"><h4>Mint Chocolate</h4><div class="product-price-row"><span class="product-price">$5.49</span><button class="add-btn" onclick="event.stopPropagation();addToCartAnim(this)">+</button></div></div>
+      </div>
+      <div class="product-card" onclick="showDetail('mango')">
+        <div class="product-img" style="background:#FFF3E0"><div class="product-img-inner">🥭<button class="fav-btn" onclick="event.stopPropagation();toggleFav(this)" style="top:8px;right:8px">🤍</button></div></div>
+        <div class="product-info"><h4>Mango Delight</h4><div class="product-price-row"><span class="product-price">$5.99</span><button class="add-btn" onclick="event.stopPropagation();addToCartAnim(this)">+</button></div></div>
+      </div>
+      <div class="product-card" onclick="showDetail('berry')">
+        <div class="product-img" style="background:#F0E8FF"><div class="product-img-inner">🫐<button class="fav-btn" onclick="event.stopPropagation();toggleFav(this)" style="top:8px;right:8px">🤍</button></div></div>
+        <div class="product-info"><h4>Blueberry Cheesecake</h4><div class="product-price-row"><span class="product-price">$5.99</span><button class="add-btn" onclick="event.stopPropagation();addToCartAnim(this)">+</button></div></div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="showScreen('home')"><span class="nav-icon">🏠</span><span>Home</span><div class="nav-dot"></div></button>
+      <button class="nav-item active" onclick="showScreen('menu')"><span class="nav-icon">🍦</span><span>Menu</span><div class="nav-dot"></div></button>
+      <button class="nav-item" onclick="showScreen('favorites')"><span class="nav-icon">🤍</span><span>Favorites</span><div class="nav-dot"></div></button>
+      <button class="nav-item" onclick="showScreen('tracking')"><span class="nav-icon">📦</span><span>Orders</span><div class="nav-dot"></div></button>
+      <button class="nav-item" onclick="showScreen('cart')"><span class="nav-icon">🛒</span><span>Cart</span><div class="nav-badge">3</div><div class="nav-dot"></div></button>
+    </div>
+  </div><!-- /menu -->
+
+  <!-- ════════════ DETAIL SCREEN ════════════ -->
+  <div class="screen hidden" id="screen-detail">
+    <div class="detail-hero" id="detail-hero-bg">
+      <button class="detail-back" onclick="goBack()">←</button>
+      <button class="detail-fav" id="detail-fav-btn" onclick="toggleFav(this)">🤍</button>
+      <div class="detail-emoji" id="detail-emoji">🍦</div>
+      <div class="detail-dots">
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+    </div>
+    <div class="detail-content">
+      <div class="detail-title-row">
+        <div class="detail-title" id="detail-name">Vanilla Sprinkle</div>
+        <div class="detail-price" id="detail-price">$4.99</div>
+      </div>
+      <div class="stars">⭐⭐⭐⭐⭐ <span style="font-size:13px;color:var(--gray);margin-left:4px">4.8 (128 reviews)</span></div>
+      <div class="detail-desc" id="detail-desc">Classic vanilla ice cream topped with colorful sprinkles for a timeless treat.</div>
+
+      <div class="option-label">Size</div>
+      <div class="size-options">
+        <button class="size-btn active" onclick="selectSize(this)">Single<span class="size-sub">base</span></button>
+        <button class="size-btn" onclick="selectSize(this)">Double<span class="size-sub">+$2.50</span></button>
+        <button class="size-btn" onclick="selectSize(this)">Triple<span class="size-sub">+$4.50</span></button>
+      </div>
+
+      <div class="option-label">Add Toppings</div>
+      <div class="topping-chips">
+        <button class="topping-chip active" onclick="toggleTopping(this)">Sprinkles</button>
+        <button class="topping-chip" onclick="toggleTopping(this)">Choc Chips</button>
+        <button class="topping-chip" onclick="toggleTopping(this)">Nuts</button>
+        <button class="topping-chip" onclick="toggleTopping(this)">Caramel</button>
+        <button class="topping-chip" onclick="toggleTopping(this)">Wafer</button>
+      </div>
+    </div>
+    <div class="add-to-cart-btn">
+      <button class="btn-primary" onclick="addToCartAndGo()">
+        <span>🛒</span> ADD TO CART • <span id="detail-cart-price">$4.99</span>
+      </button>
+    </div>
+  </div><!-- /detail -->
+
+  <!-- ════════════ CART SCREEN ════════════ -->
+  <div class="screen hidden" id="screen-cart">
+    <div class="screen-header">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <span class="screen-title">Your Cart</span>
+      <span style="font-size:12px;color:var(--gray);font-weight:600">3 items</span>
+    </div>
+
+    <div class="cart-list">
+      <div class="cart-item">
+        <div class="cart-item-img" style="background:#FFF9E6">🍦</div>
+        <div class="cart-item-info">
+          <h4>Vanilla Sprinkle</h4>
+          <p>Single</p>
+          <div class="item-price">$4.99</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="changeQty(this,-1)">−</button>
+            <span class="qty-num">1</span>
+            <button class="qty-btn" onclick="changeQty(this,1)">+</button>
+          </div>
+        </div>
+        <button class="delete-btn" onclick="removeCartItem(this)">🗑</button>
+      </div>
+      <div class="cart-item">
+        <div class="cart-item-img" style="background:#FFE8F0">🍧</div>
+        <div class="cart-item-info">
+          <h4>Berry Sundae</h4>
+          <p>Regular</p>
+          <div class="item-price">$6.99</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="changeQty(this,-1)">−</button>
+            <span class="qty-num">1</span>
+            <button class="qty-btn" onclick="changeQty(this,1)">+</button>
+          </div>
+        </div>
+        <button class="delete-btn" onclick="removeCartItem(this)">🗑</button>
+      </div>
+      <div class="cart-item">
+        <div class="cart-item-img" style="background:#F5EBE0">🍫</div>
+        <div class="cart-item-info">
+          <h4>Chocolate Chip</h4>
+          <p>Single</p>
+          <div class="item-price">$5.49</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="changeQty(this,-1)">−</button>
+            <span class="qty-num">1</span>
+            <button class="qty-btn" onclick="changeQty(this,1)">+</button>
+          </div>
+        </div>
+        <button class="delete-btn" onclick="removeCartItem(this)">🗑</button>
+      </div>
+    </div>
+
+    <div class="promo-row">
+      <span>🎟</span>
+      <input class="promo-input" placeholder="Add promo code" />
+      <button class="promo-apply">Apply</button>
+    </div>
+
+    <div class="bill-card">
+      <div class="bill-row"><span>Subtotal</span><span>$17.47</span></div>
+      <div class="bill-row"><span>Delivery Fee</span><span>$2.49</span></div>
+      <div class="bill-row"><span>Tax</span><span>$1.40</span></div>
+      <div class="divider"></div>
+      <div class="bill-row"><span>Total</span><span style="color:var(--pink)">$21.36</span></div>
+    </div>
+
+    <div class="checkout-bar">
+      <button class="btn-primary" onclick="checkout()">🔒 CHECKOUT</button>
+    </div>
+  </div><!-- /cart -->
+
+  <!-- ════════════ TRACKING SCREEN ════════════ -->
+  <div class="screen hidden" id="screen-tracking">
+    <div class="tracking-header">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <div>
+        <div class="screen-title">Order Tracking</div>
+        <div style="font-size:11px;color:var(--gray)">Order #SCOOPS1245</div>
+      </div>
+    </div>
+
+    <div class="tracking-card">
+      <div class="order-num">Estimated arrival</div>
+      <div class="eta">25–35 mins 🛵</div>
+      <div style="display:flex;align-items:center;position:relative">
+        <div class="track-step">
+          <div class="step-icon done">✅</div>
+          <span class="step-label">Confirmed</span>
+        </div>
+        <div class="step-connector done"></div>
+        <div class="track-step">
+          <div class="step-icon done">✅</div>
+          <span class="step-label">Preparing</span>
+        </div>
+        <div class="step-connector active"></div>
+        <div class="track-step">
+          <div class="step-icon active">🛵</div>
+          <span class="step-label">On the way</span>
+        </div>
+        <div class="step-connector"></div>
+        <div class="track-step">
+          <div class="step-icon">📦</div>
+          <span class="step-label">Delivered</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="map-placeholder">
+      🗺️
+      <div class="map-rider">🛵</div>
+    </div>
+
+    <div class="bill-card" style="margin:0 20px 16px">
+      <div style="font-size:14px;font-weight:800;color:var(--dark);margin-bottom:10px">Your Order</div>
+      <div class="bill-row"><span>Vanilla Sprinkle ×1</span><span>$4.99</span></div>
+      <div class="bill-row"><span>Berry Sundae ×1</span><span>$6.99</span></div>
+      <div class="bill-row"><span>Chocolate Chip ×1</span><span>$5.49</span></div>
+      <div class="divider"></div>
+      <div class="bill-row"><span>Total Paid</span><span style="color:var(--pink)">$21.36</span></div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="showScreen('home')"><span class="nav-icon">🏠</span><span>Home</span><div class="nav-dot"></div></button>
+      <button class="nav-item" onclick="showScreen('menu')"><span class="nav-icon">🍦</span><span>Menu</span><div class="nav-dot"></div></button>
+      <button class="nav-item" onclick="showScreen('favorites')"><span class="nav-icon">🤍</span><span>Favorites</span><div class="nav-dot"></div></button>
+      <button class="nav-item active" onclick="showScreen('tracking')"><span class="nav-icon">📦</span><span>Orders</span><div class="nav-dot"></div></button>
+      <button class="nav-item" onclick="showScreen('cart')"><span class="nav-icon">🛒</span><span>Cart</span><div class="nav-badge">3</div><div class="nav-dot"></div></button>
+    </div>
+  </div><!-- /tracking -->
+
+  <!-- ════════════ FAVORITES SCREEN ════════════ -->
+  <div class="screen hidden" id="screen-favorites">
+    <div class="screen-header">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <span class="screen-title">Favorites</span>
+      <button style="font-size:13px;font-weight:700;color:var(--pink);background:none;border:none;cursor:pointer">Edit</button>
+    </div>
+    <div class="fav-list">
+      <div class="fav-list-item" onclick="showDetail('vanilla')">
+        <div class="fav-img" style="background:#FFF9E6">🍦</div>
+        <div class="fav-info"><h4>Vanilla Sprinkle</h4><p>$4.99</p></div>
+        <div class="fav-heart">❤️</div>
+      </div>
+      <div class="fav-list-item" onclick="showDetail('berry')">
+        <div class="fav-img" style="background:#FFE8F0">🍧</div>
+        <div class="fav-info"><h4>Berry Sundae</h4><p>$6.99</p></div>
+        <div class="fav-heart">❤️</div>
+      </div>
+      <div class="fav-list-item" onclick="showDetail('mango')">
+        <div class="fav-img" style="background:#FFF3E0">🥭</div>
+        <div class="fav-info"><h4>Mango Delight</h4><p>$5.99</p></div>
+        <div class="fav-heart">🤍</div>
+      </div>
+      <div class="fav-list-item" onclick="showDetail('mint')">
+        <div class="fav-img" style="background:#E8F8F2">🌿</div>
+        <div class="fav-info"><h4>Mint Chocolate</h4><p>$5.49</p></div>
+        <div class="fav-heart">🤍</div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="showScreen('home')"><span class="nav-icon">🏠</span><span>Home</span><div class="nav-dot"></div></button>
+      <button class="nav-item" onclick="showScreen('menu')"><span class="nav-icon">🍦</span><span>Menu</span><div class="nav-dot"></div></button>
+      <button class="nav-item active" onclick="showScreen('favorites')"><span class="nav-icon">❤️</span><span>Favorites</span><div class="nav-dot"></div></button>
+      <button class="nav-item" onclick="showScreen('tracking')"><span class="nav-icon">📦</span><span>Orders</span><div class="nav-dot"></div></button>
+      <button class="nav-item" onclick="showScreen('cart')"><span class="nav-icon">🛒</span><span>Cart</span><div class="nav-badge">3</div><div class="nav-dot"></div></button>
+    </div>
+  </div><!-- /favorites -->
+
+  <!-- Toast -->
+  <div class="toast" id="toast">🛒 Added to cart!</div>
+</div><!-- /phone -->
+
+<div class="hint">Tap anywhere inside the phone to navigate • 5 screens with live animations</div>
+
+<script>
+  // ─── Screen Management ───────────────────────────────────
+  let history = ['home'];
+  let currentScreen = 'home';
+
+  function showScreen(id) {
+    if (id === currentScreen) return;
+    const prev = document.getElementById('screen-' + currentScreen);
+    const next = document.getElementById('screen-' + id);
+
+    // Direction heuristic
+    const order = ['home','menu','detail','cart','tracking','favorites'];
+    const goForward = order.indexOf(id) >= order.indexOf(currentScreen);
+
+    // Animate out current
+    if (goForward) {
+      prev.classList.add('hidden-left');
+    } else {
+      prev.classList.add('hidden');
+    }
+    prev.classList.remove('hidden','hidden-left','slide-up-out');
+
+    // Reset next and slide in
+    next.classList.remove('hidden','hidden-left','slide-up-out');
+    next.style.transform = goForward ? 'translateX(100%)' : 'translateX(-40%)';
+    next.style.opacity = '0';
+    next.style.pointerEvents = 'none';
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        next.style.transition = 'transform 0.38s cubic-bezier(.4,0,.2,1), opacity 0.3s';
+        next.style.transform = 'translateX(0)';
+        next.style.opacity = '1';
+        next.style.pointerEvents = '';
+        if (goForward) prev.classList.add('hidden-left');
+        else prev.classList.add('hidden');
+        prev.style.transform = '';
+        prev.style.opacity = '';
+        prev.style.pointerEvents = 'none';
+      });
+    });
+
+    history.push(id);
+    currentScreen = id;
+    // scroll to top
+    next.scrollTo(0, 0);
+  }
+
+  function goBack() {
+    if (history.length > 1) {
+      history.pop();
+      const prev = history[history.length - 1];
+      history.pop(); // showScreen will push again
+      showScreen(prev);
+    } else {
+      showScreen('home');
+    }
+  }
+
+  // ─── Product Detail ──────────────────────────────────────
+  const products = {
+    vanilla: { name:'Vanilla Sprinkle', price:'$4.99', emoji:'🍦', bg:'#FFF9E6', desc:'Classic vanilla ice cream topped with colorful sprinkles for a timeless treat.' },
+    choc:    { name:'Chocolate Chip',   price:'$5.49', emoji:'🍫', bg:'#F5EBE0', desc:'Rich chocolate ice cream studded with dark chocolate chips in every scoop.' },
+    straw:   { name:'Strawberry Bliss', price:'$4.99', emoji:'🍓', bg:'#FFE8F0', desc:'Fresh strawberry swirls in creamy ice cream — summer in every bite.' },
+    mint:    { name:'Mint Chocolate',   price:'$5.49', emoji:'🌿', bg:'#E8F8F2', desc:'Cool refreshing mint perfectly balanced with rich chocolate flakes.' },
+    mango:   { name:'Mango Delight',    price:'$5.99', emoji:'🥭', bg:'#FFF3E0', desc:'Tropical mango puree blended into velvety ice cream with a fruity finish.' },
+    berry:   { name:'Blueberry Cheesecake', price:'$5.99', emoji:'🫐', bg:'#F0E8FF', desc:'Creamy cheesecake-flavored ice cream swirled with blueberry compote.' },
+  };
+
+  function showDetail(id) {
+    const p = products[id];
+    document.getElementById('detail-name').textContent = p.name;
+    document.getElementById('detail-price').textContent = p.price;
+    document.getElementById('detail-cart-price').textContent = p.price;
+    document.getElementById('detail-desc').textContent = p.desc;
+    document.getElementById('detail-emoji').textContent = p.emoji;
+    document.getElementById('detail-hero-bg').style.background = p.bg;
+    // reset size/topping selections
+    document.querySelectorAll('.size-btn').forEach((b,i) => b.classList.toggle('active', i===0));
+    document.querySelectorAll('.topping-chip').forEach((b,i) => b.classList.toggle('active', i===0));
+    showScreen('detail');
+  }
+
+  function selectSize(btn) {
+    document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  function toggleTopping(btn) { btn.classList.toggle('active'); }
+
+  // ─── Cart Actions ─────────────────────────────────────────
+  function addToCartAndGo() {
+    showToast('🍦 Added to cart!');
+    setTimeout(() => showScreen('cart'), 600);
+  }
+  function addToCartAnim(btn) {
+    btn.style.transform = 'scale(0.7) rotate(180deg)';
+    btn.textContent = '✓';
+    btn.style.background = 'var(--green)';
+    setTimeout(() => {
+      btn.style.transform = '';
+      btn.textContent = '+';
+      btn.style.background = 'var(--pink)';
+    }, 700);
+    showToast('🛒 Added to cart!');
+  }
+  function changeQty(btn, delta) {
+    const qtyEl = btn.parentElement.querySelector('.qty-num');
+    let q = parseInt(qtyEl.textContent) + delta;
+    if (q < 1) q = 1;
+    qtyEl.textContent = q;
+  }
+  function removeCartItem(btn) {
+    const item = btn.closest('.cart-item');
+    item.style.transition = 'transform 0.25s, opacity 0.25s';
+    item.style.transform = 'translateX(100%)';
+    item.style.opacity = '0';
+    setTimeout(() => item.remove(), 250);
+  }
+  function checkout() {
+    showToast('✅ Order placed!');
+    setTimeout(() => showScreen('tracking'), 700);
+  }
+
+  // ─── Favorites Toggle ─────────────────────────────────────
+  function toggleFav(btn) {
+    const isFaved = btn.textContent === '❤️';
+    btn.textContent = isFaved ? '🤍' : '❤️';
+    btn.style.transform = 'scale(1.4)';
+    setTimeout(() => btn.style.transform = '', 200);
+    showToast(isFaved ? '💔 Removed from favorites' : '❤️ Added to favorites!');
+  }
+
+  // ─── Filter Tabs ─────────────────────────────────────────
+  function filterTab(btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  // ─── Toast ────────────────────────────────────────────────
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+  }
+</script>
+</body>
+</html>
